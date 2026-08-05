@@ -316,8 +316,16 @@
             required
           >
         </div>
-        <button type="submit" class="submit-btn">下载文件</button>
+        <button type="submit" class="submit-btn">生成代理链接</button>
       </form>
+    </div>
+
+    <div class="form-card" id="result-card" style="display:none;">
+      <div class="form-group">
+        <label class="form-label" for="proxy-url">代理链接</label>
+        <input class="url-input" id="proxy-url" type="text" readonly>
+      </div>
+      <button type="button" class="submit-btn" id="copy-btn" onclick="copyLink()">复制链接</button>
     </div>
 
     <div class="info-section">
@@ -356,8 +364,31 @@
   <script>
     function toSubmit(event) {
       event.preventDefault();
-      window.open(location.href.substr(0, location.href.lastIndexOf('/') + 1) + document.getElementsByName('q')[0].value);
+      var url = document.getElementsByName('q')[0].value.trim();
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      document.getElementById('proxy-url').value = 'https://cfproxy.jiangche.dpdns.org/proxy/' + url;
+      var card = document.getElementById('result-card');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('copy-btn').textContent = '复制链接';
       return false;
+    }
+
+    function copyLink() {
+      var input = document.getElementById('proxy-url');
+      var done = function() {
+        var btn = document.getElementById('copy-btn');
+        btn.textContent = '已复制';
+        setTimeout(function() { btn.textContent = '复制链接'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(done);
+      } else {
+        input.select();
+        input.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        done();
+      }
     }
   </script>
 </body>
